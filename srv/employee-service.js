@@ -14,11 +14,20 @@ export default cds.service.impl(async function () {
 
         for (const employee of employees) {
             if (employee.lastLoginDate && new Date(employee.lastLoginDate) < cutoffDate) {
+                const existingAudit = await SELECT.one.from(AuditLogs).where({
+                    employee_ID: employee.ID,
+                    action: 'INACTIVE'
+                });
+
+                if (existingAudit) {
+                    continue
+                }
+
                 await INSERT.into(AuditLogs).entries({
-                    entityName: 'Employees',
-                    entityId: employee.ID,
+                    employee_ID: employee.ID,
                     action: 'INACTIVE',
-                    details: `${employee.firstName} ${employee.lastName} inactive for more than 90 days`
+                    details: `${employee.firstName} ${employee.lastName} inactive for more than 90 days`,
+                    auditDate: new Date()
                 })
                 count++;
             }

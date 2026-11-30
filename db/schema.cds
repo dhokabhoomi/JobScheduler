@@ -8,11 +8,13 @@ entity Employees : cuid, managed {
     email         : String(120);
     lastLoginDate : Date;
     isActive      : Boolean default true;
+    auditLogs     : Composition of many AuditLogs
+                        on auditLogs.employee = $self;
 }
 
 entity AuditLogs : cuid, managed {
-    entityName : String(50);
-    entityId   : UUID;
-    action     : String(30);
-    details    : String(500);
+    employee  : Association to Employees;
+    action    : String(30);
+    details   : String(500);
+    auditDate : Timestamp;
 }
