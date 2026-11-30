@@ -3,35 +3,46 @@ import cds from '@sap/cds';
 export default cds.service.impl(async function () {
     const { Employees, AuditLogs } = this.entities;
     this.on('RunInactiveEmployeeCheck', async req => {
+        const tx = cds.tx(req);
+
         console.log('=== JOB EXECUTED ===', new Date().toISOString());
 
-        const employees = await SELECT.from(Employees);
+        try {
+            const employees = await tx.read(Employees);
 
-        const cutoffDate = new Date();
-        cutoffDate.setDate(cutoffDate.getDate() - 90);
+            const cutoffDate = new Date();
+            cutoffDate.setDate(cutoffDate.getDate() - 90);
 
-        let count = 0;
+            let count = 0;
 
-        for (const employee of employees) {
-            if (employee.lastLoginDate && new Date(employee.lastLoginDate) < cutoffDate) {
-                const existingAudit = await SELECT.one.from(AuditLogs).where({
-                    employee_ID: employee.ID,
-                    action: 'INACTIVE'
-                });
+            for (const employee of employees) {
+                if (
+                    employee.lastLoginDate &&
+                    new Date(employee.lastLoginDate) < cutoffDate
+                ) {
+                    const existingAudit = await tx.read(AuditLogs).where({
+                        employee_ID: employee.ID,
+                        action: 'INACTIVE'
+                    });
 
-                if (existingAudit) {
-                    continue
+                    if (existingAudit.length > 0) {
+                        continue
+                    }
+
+                    await tx.create(AuditLogs).entries({
+                        employee_ID: employee.ID,
+                        action: 'INACTIVE',
+                        details: `${employee.firstName} ${employee.lastName} inactive for more than 90 days`,
+                        auditDate: new Date()
+                    })
+                    count++;
                 }
-
-                await INSERT.into(AuditLogs).entries({
-                    employee_ID: employee.ID,
-                    action: 'INACTIVE',
-                    details: `${employee.firstName} ${employee.lastName} inactive for more than 90 days`,
-                    auditDate: new Date()
-                })
-                count++;
             }
+            await tx.commit();
+            return `${count} inactive employees processed`;
+        } catch (error) {
+            await tx.rollback();
+            req.error(500, `Failed to process inactive employees: ${error.message}`);
         }
-        return `${count} inactive employees processed`;
     })
 })
