@@ -49,8 +49,36 @@ annotate EmployeeService.Employees with @(UI: {
         Title         : {Value: firstName},
         Description   : {Value: email}
     },
+    Facets         : [
+        {
+            $Type : 'UI.ReferenceFacet',
+            Target: '@UI.Identification',
+            Label : 'General Information'
+        },
+        {
+            $Type : 'UI.ReferenceFacet',
+            Target: 'auditLogs/@UI.LineItem',
+            Label : 'Audit Logs'
+        },
+    ],
 }) {
     firstName @Common.Label: 'First Name';
     lastName  @Common.Label: 'Last Name';
     email     @Common.Label: 'Email';
 };
+
+
+annotate EmployeeService.AuditLogs with @(UI: {LineItem: [
+    {
+        $Type: 'UI.DataField',
+        Value: action,
+    },
+    {
+        $Type: 'UI.DataField',
+        Value: details,
+    },
+    {
+        $Type: 'UI.DataField',
+        Value: auditDate,
+    },
+], });
