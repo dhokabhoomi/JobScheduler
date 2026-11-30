@@ -42,4 +42,15 @@ annotate EmployeeService.Employees with @(UI: {
             Value: email,
         },
     ],
-});
+    HeaderInfo     : {
+        $Type         : 'UI.HeaderInfoType',
+        TypeName      : 'Employee',
+        TypeNamePlural: 'Employees',
+        Title         : {Value: firstName},
+        Description   : {Value: email}
+    },
+}) {
+    firstName @Common.Label: 'First Name';
+    lastName  @Common.Label: 'Last Name';
+    email     @Common.Label: 'Email';
+};
