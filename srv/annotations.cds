@@ -102,3 +102,28 @@ annotate EmployeeService.Employees with {
                                  else 3
                              end);
 };
+
+
+annotate EmployeeService.InactiveEmployees with @(UI: {LineItem: [
+    {
+        $Type: 'UI.DataField',
+        Value: firstName,
+    },
+    {
+        $Type: 'UI.DataField',
+        Value: lastName,
+    },
+    {
+        $Type: 'UI.DataField',
+        Value: email,
+    },
+    {
+        $Type: 'UI.DataField',
+        Value: status,
+    },
+], }) {
+    firstName @title: 'First Name';
+    lastName  @title: 'Last Name';
+    email     @title: 'Email';
+    status    @title: 'Status'
+};
