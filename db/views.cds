@@ -11,4 +11,9 @@ view InactiveEmployees as
         status
     }
     where
-        status = 'INACTIVE'
+        status = 'INACTIVE';
+
+view EmployeeStats as
+    select from Employees {
+        count(ID) as totalEmployees
+    };
