@@ -10,8 +10,11 @@ service EmployeeService {
 
     entity InactiveEmployees as projection on demo.InactiveEmployees;
 
-    entity EmployeeStats     as projection on demo.EmployeeStats;
+    // entity EmployeeStats     as projection on demo.EmployeeStats;
 
+    // entity EmployeeSummary   as projection on demo.EmployeeSummary;
+
+    @(requires: 'Admin')
     action RunInactiveEmployeeCheck() returns String;
 
 }

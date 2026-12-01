@@ -4,17 +4,17 @@
   "scopes": [
     {
       "name": "$XSAPPNAME.Admin",
-      "description": "Administrator"
+      "description": "Administrator access"
     }
   ],
   "attributes": [],
   "role-templates": [
     {
-      "name": "Administrator",
+      "name": "Admin",
       "description": "Administrator",
       "scope-references": [
         "$XSAPPNAME.Admin"
       ]
-    }
+    },
   ]
 }
