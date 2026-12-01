@@ -1,8 +1,14 @@
 import cds from '@sap/cds';
 
 export default cds.service.impl(async function () {
+
     const { Employees, AuditLogs } = this.entities;
     this.on('RunInactiveEmployeeCheck', async req => {
+
+        if (!req.user.is('Admin')) {
+            req.reject(403, 'Only administrators can run inactivity checks');
+        }
+
         const tx = cds.tx(req);
 
         console.log('=== JOB EXECUTED ===', new Date().toISOString());
