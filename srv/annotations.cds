@@ -128,3 +128,15 @@ annotate EmployeeService.InactiveEmployees with @(UI: {LineItem: [
     email     @title: 'Email';
     status    @title: 'Status'
 };
+
+
+// annotate EmployeeService.EmployeeStats with @(
+//     UI:{
+//         LineItem  : [
+//             {
+//                 $Type : 'UI.DataField',
+//                 Value : ,
+//             },
+//         ],
+//     }
+// ){};

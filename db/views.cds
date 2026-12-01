@@ -15,5 +15,12 @@ view InactiveEmployees as
 
 view EmployeeStats as
     select from Employees {
-        count(ID) as totalEmployees
+        count(ID) as totalEmployees,
+        sum(
+            case
+                when status = 'INACTIVE'
+                then 1
+                else 0
+            end
+        ) as inactiveEmployees
     };
