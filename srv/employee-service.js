@@ -35,10 +35,17 @@ export default cds.service.impl(async function () {
                         details: `${employee.firstName} ${employee.lastName} inactive for more than 90 days`,
                         auditDate: new Date()
                     })
+                    await tx.update(Employees).set({
+                        status: 'INACTIVE'
+                    }).where({
+                        ID: Employees.ID
+                    });
                     count++;
                 }
             }
             await tx.commit();
+            // return `${count} inactive employees processed`;
+            req.info(`${count} inactive employees processed`);
             return `${count} inactive employees processed`;
         } catch (error) {
             await tx.rollback();

@@ -3,6 +3,11 @@ using EmployeeService from './employee-service';
 annotate EmployeeService.Employees with @(UI: {
     LineItem       : [
         {
+            $Type : 'UI.DataFieldForAction',
+            Action: 'EmployeeService.EntityContainer/RunInactiveEmployeeCheck',
+            Label : 'Run Inactive Check'
+        },
+        {
             $Type: 'UI.DataField',
             Value: firstName,
             Label: 'First Name'
@@ -21,6 +26,9 @@ annotate EmployeeService.Employees with @(UI: {
             $Type: 'UI.DataField',
             Value: isActive,
             Label: 'Active?'
+        },{
+            $Type : 'UI.DataField',
+            Value : status,
         },
     ],
     SelectionFields: [

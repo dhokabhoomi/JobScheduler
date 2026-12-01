@@ -10,6 +10,7 @@ entity Employees : cuid, managed {
     isActive      : Boolean default true;
     auditLogs     : Composition of many AuditLogs
                         on auditLogs.employee = $self;
+    status        : String(20) default 'ACTIVE';
 }
 
 entity AuditLogs : cuid, managed {
