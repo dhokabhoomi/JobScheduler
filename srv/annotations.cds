@@ -1,5 +1,6 @@
 using EmployeeService from './employee-service';
 
+@odata.draft.enabled
 annotate EmployeeService.Employees with @(UI: {
     LineItem       : [
         {
