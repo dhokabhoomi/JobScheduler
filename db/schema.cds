@@ -11,6 +11,7 @@ entity Employees : cuid, managed {
     auditLogs     : Composition of many AuditLogs
                         on auditLogs.employee = $self;
     status        : String(20) default 'ACTIVE';
+    criticality   : Integer default 3;
 }
 
 entity AuditLogs : cuid, managed {

@@ -26,9 +26,12 @@ annotate EmployeeService.Employees with @(UI: {
             $Type: 'UI.DataField',
             Value: isActive,
             Label: 'Active?'
-        },{
-            $Type : 'UI.DataField',
-            Value : status,
+        },
+        {
+            $Type      : 'UI.DataField',
+            Value      : status,
+            Criticality: criticality,
+            Label      : 'Status'
         },
     ],
     SelectionFields: [
@@ -90,3 +93,12 @@ annotate EmployeeService.AuditLogs with @(UI: {LineItem: [
         Value: auditDate,
     },
 ], });
+
+
+annotate EmployeeService.Employees with {
+    status @UI.Criticality: (case
+                                 when status = 'INACTIVE'
+                                      then 1
+                                 else 3
+                             end);
+};

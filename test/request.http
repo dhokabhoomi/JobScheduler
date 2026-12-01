@@ -4,7 +4,7 @@ GET http://localhost:4004/odata/v4/employee
 Content-Type: application/json
 
 
-### POSt
+### POST
 POST http://localhost:4004/odata/v4/employee/RunInactiveEmployeeCheck
 
 ###

@@ -20,6 +20,16 @@ export default cds.service.impl(async function () {
                     employee.lastLoginDate &&
                     new Date(employee.lastLoginDate) < cutoffDate
                 ) {
+
+                    console.log("Processing:", employee.firstName);
+                    await tx.update(Employees).set({
+                        status: 'INACTIVE',
+                        criticality: 1
+                    }).where({
+                        ID: employee.ID
+                    });
+                    console.log("Updated:", employee.firstName);
+
                     const existingAudit = await tx.read(AuditLogs).where({
                         employee_ID: employee.ID,
                         action: 'INACTIVE'
@@ -35,11 +45,7 @@ export default cds.service.impl(async function () {
                         details: `${employee.firstName} ${employee.lastName} inactive for more than 90 days`,
                         auditDate: new Date()
                     })
-                    await tx.update(Employees).set({
-                        status: 'INACTIVE'
-                    }).where({
-                        ID: Employees.ID
-                    });
+
                     count++;
                 }
             }
