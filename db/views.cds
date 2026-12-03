@@ -39,3 +39,11 @@ view InactiveEmployeeReport as
     }
     where
         E.status = 'INACTIVE';
+
+view AuditSummary as
+    select from AuditLogs {
+        key action,
+            count(ID) as total : Integer
+    }
+    group by
+        action;
