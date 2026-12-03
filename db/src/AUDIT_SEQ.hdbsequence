@@ -1,6 +1,2 @@
-{ "startWith": 1000,
-"incrementBy": 1,
-"minValue": 1,
-"maxValue": 999999999,
-"cyclic": false,
-"resetBy": "NEVER" }
+SEQUENCE AUDIT_SEQ START 
+WITH 1000 INCREMENT BY 1 NO MAXVALUE NO CYCLE;
