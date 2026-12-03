@@ -1,0 +1,6 @@
+{ "startWith": 1000,
+"incrementBy": 1,
+"minValue": 1,
+"maxValue": 999999999,
+"cyclic": false,
+"resetBy": "NEVER" }
