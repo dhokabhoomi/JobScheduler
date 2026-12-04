@@ -15,6 +15,6 @@
       "scope-references": [
         "$XSAPPNAME.Admin"
       ]
-    },
+    }
   ]
 }
