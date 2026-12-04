@@ -1,0 +1,14 @@
+TRIGGER TRG_EMPLOYEE_STATUS
+  AFTER
+  UPDATE
+   ON demo_Employees REFERENCING NEW ROW N OLD ROW O FOR EACH ROW 
+BEGIN IF :N.status <> :O.status THEN
+  INSERT INTO demo_AuditLogs (ID, ACTION, details, auditDate)
+  VALUES (
+      SYSUUID,
+      'STATUS_CHANGE',
+      'Employee status changed',
+      CURRENT_TIMESTAMP
+    );
+END IF;
+END
