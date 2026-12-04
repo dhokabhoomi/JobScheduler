@@ -2,7 +2,17 @@
   "_version": "1.90.0",
   "sap.app": {
     "crossNavigation": {
-      "inbounds": {}
+      "inbounds": {
+        "employeemonitorui-display": {
+          "semanticObject": "employeemonitorui",
+          "action": "display",
+          "title": "Employee Monitor",
+          "signature": {
+            "parameters": {},
+            "additionalParameters": "allowed"
+          }
+        }
+      }
     },
     "id": "demo.ui.employeemonitorui",
     "type": "application",
@@ -28,6 +38,10 @@
         }
       }
     }
+  },
+  "sap.cloud": {
+    "public": true,
+    "service": "employee-job-scheduler"
   },
   "sap.ui": {
     "technology": "UI5",
