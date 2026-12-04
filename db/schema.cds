@@ -15,8 +15,9 @@ entity Employees : cuid, managed {
 }
 
 entity AuditLogs : cuid, managed {
-    employee  : Association to Employees;
-    action    : String(30);
-    details   : String(500);
-    auditDate : Timestamp;
+    auditNumber : String(20);
+    employee    : Association to Employees;
+    action      : String(30);
+    details     : String(500);
+    auditDate   : Timestamp;
 }
