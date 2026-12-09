@@ -5,6 +5,13 @@
     {
       "name": "$XSAPPNAME.Admin",
       "description": "Administrator access"
+    },
+    {
+      "name": "$XSAPPNAME.JobScheduler",
+      "description": "Permission to execute scheduled jobs",
+      "grant-as-authority-to-apps": [
+        "$XSSERVICENAME(employee-job-scheduler-job)"
+      ]
     }
   ],
   "attributes": [],

@@ -19,7 +19,7 @@ service EmployeeService {
 
     // entity EmployeeSummary   as projection on demo.EmployeeSummary;
 
-    @(requires: 'Admin')
+    @requires: ['Admin', 'JobScheduler']
     action RunInactiveEmployeeCheck() returns String;
 
 }
