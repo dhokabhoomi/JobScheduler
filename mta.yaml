@@ -28,6 +28,7 @@ modules:
       - name: employee-job-scheduler-auth
       - name: employee-job-scheduler-db
       - name: employee-job-scheduler-destination
+      - name: employee-job-scheduler-job
 
   - name: employee-job-scheduler-db-deployer
     type: hdb
@@ -155,3 +156,5 @@ resources:
     parameters:
       service: html5-apps-repo
       service-plan: app-runtime
+  - name: employee-job-scheduler-job
+    type: org.cloudfoundry.existing-service
