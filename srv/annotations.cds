@@ -24,11 +24,6 @@ annotate EmployeeService.Employees with @(UI: {
             Label: 'Email'
         },
         {
-            $Type: 'UI.DataField',
-            Value: isActive,
-            Label: 'Active?'
-        },
-        {
             $Type      : 'UI.DataField',
             Value      : status,
             Criticality: criticality,
@@ -43,7 +38,6 @@ annotate EmployeeService.Employees with @(UI: {
     SelectionFields: [
         firstName,
         email,
-        isActive,
     ],
     Identification : [
         {
