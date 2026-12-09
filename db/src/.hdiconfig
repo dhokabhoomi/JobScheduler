@@ -5,6 +5,12 @@
     },
     "hdbprocedure": {
       "plugin_name": "com.sap.hana.di.procedure"
+    },
+    "hdbtrigger": {
+      "plugin_name": "com.sap.hana.di.trigger"
+    },
+    "hdbsynonym": {
+      "plugin_name": "com.sap.hana.di.synonym"
     }
   }
 }

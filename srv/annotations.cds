@@ -92,15 +92,23 @@ annotate EmployeeService.Employees with @(UI: {
 annotate EmployeeService.AuditLogs with @(UI: {LineItem: [
     {
         $Type: 'UI.DataField',
+        Value: auditNumber,
+        Label: 'Audit Number'
+    },
+    {
+        $Type: 'UI.DataField',
         Value: action,
+        Label: 'Action'
     },
     {
         $Type: 'UI.DataField',
         Value: details,
+        Label: 'Details'
     },
     {
         $Type: 'UI.DataField',
         Value: auditDate,
+        Label: 'Audit Date'
     },
 ], });
 
