@@ -34,6 +34,11 @@ annotate EmployeeService.Employees with @(UI: {
             Criticality: criticality,
             Label      : 'Status'
         },
+        {
+            $Type: 'UI.DataField',
+            Value: lastLoginDate,
+            Label: 'Last Login Date'
+        },
     ],
     SelectionFields: [
         firstName,
@@ -52,6 +57,16 @@ annotate EmployeeService.Employees with @(UI: {
         {
             $Type: 'UI.DataField',
             Value: email,
+        },
+        {
+            $Type: 'UI.DataField',
+            Value: lastLoginDate,
+            Label: 'Last Login Date'
+        },
+        {
+            $Type: 'UI.DataField',
+            Value: status,
+            Label: 'Status'
         },
     ],
     HeaderInfo     : {
