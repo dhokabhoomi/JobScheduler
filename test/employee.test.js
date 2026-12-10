@@ -25,7 +25,8 @@ describe('Employee Inactivity Monitoring Service', () => {
             lastName: 'Tester',
             email: 'jest.tester@example.com',
             lastLoginDate: '2025-01-01',
-            isActive: true
+            status: 'ACTIVE',
+            criticality: 3
         }, auth);
 
         // 2. Activate the Fiori draft so it becomes an active entity

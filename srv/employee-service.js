@@ -3,8 +3,11 @@ import cds from '@sap/cds';
 export default cds.service.impl(async function () {
 
     const { Employees, AuditLogs } = this.entities;
+    const LOG = cds.log('employee-monitoring');
+
     this.on('RunInactiveEmployeeCheck', async req => {
 
+        // Allow only administrators and authorized schedulers
         if (
             !req.user.is('Admin') &&
             !req.user.is('JobScheduler')
@@ -15,59 +18,89 @@ export default cds.service.impl(async function () {
             );
         }
 
+        // CAP-managed request transaction
         const tx = cds.tx(req);
 
-        console.log('=== JOB EXECUTED ===', new Date().toISOString());
-
         try {
-            const employees = await tx.read(Employees);
+            LOG.info('Employee inactivity check started');
 
+            const employees = await tx.run(SELECT.from(Employees));
+
+            // Calculate the cutoff using UTC calender dates
             const cutoffDate = new Date();
-            cutoffDate.setDate(cutoffDate.getDate() - 90);
+            cutoffDate.setUTCDate(cutoffDate.getUTCDate() - 90);
 
-            let count = 0;
+            const cutoff = cutoffDate.toISOString().slice(0, 10);
+
+            let processedCount = 0;
+            let auditCount = 0;
 
             for (const employee of employees) {
-                if (
-                    employee.lastLoginDate &&
-                    new Date(employee.lastLoginDate) < cutoffDate
-                ) {
 
-                    console.log("Processing:", employee.firstName);
-                    await tx.update(Employees).set({
-                        status: 'INACTIVE',
-                        criticality: 1
-                    }).where({
-                        ID: employee.ID
-                    });
-                    console.log("Updated:", employee.firstName);
+                // Skip employees without a last login date
+                if (!employee.lastLoginDate) {
+                    continue;
+                }
 
-                    const existingAudit = await tx.read(AuditLogs).where({
-                        employee_ID: employee.ID,
-                        action: 'INACTIVE'
-                    });
+                // Skip employees already marked inactive
+                if (employee.status === 'INACTIVE') {
+                    continue;
+                }
 
-                    if (existingAudit.length > 0) {
-                        continue
+                // Process employees inactive for more than 90 days 
+                if (String(employee.lastLoginDate).slice(0, 10) < cutoff) {
+                    
+                    LOG.info(`Processing employee ID: ${employee.ID}`);
+
+                    await tx.run(
+                        UPDATE(Employees)
+                            .set({
+                                status: 'INACTIVE',
+                                criticality: 1
+                            })
+                            .where({ ID: employee.ID })
+                    );
+
+                    // Check whether an audit entry already exists
+                    const existingAudit = await tx.run(
+                        SELECT.one.from(AuditLogs).where({
+                            employee_ID: employee.ID,
+                            action: 'INACTIVE'
+                        })
+                    );
+
+                    // Create audit log only if one doesn't exist
+                    if (!existingAudit) {
+                        await tx.run(
+                            INSERT.into(AuditLogs).entries({
+                                employee_ID: employee.ID,
+                                action: 'INACTIVE',
+                                details: `${employee.firstName} ${employee.lastName} inactive for more than 90 days`
+                            })
+                        );
+                        auditCount++;
                     }
 
-                    await tx.create(AuditLogs).entries({
-                        employee_ID: employee.ID,
-                        action: 'INACTIVE',
-                        details: `${employee.firstName} ${employee.lastName} inactive for more than 90 days`,
-                        auditDate: new Date()
-                    })
-
-                    count++;
+                    processedCount++;
                 }
             }
-            await tx.commit();
-            // return `${count} inactive employees processed`;
-            req.info(`${count} inactive employees processed`);
-            return `${count} inactive employees processed`;
+
+            LOG.info(`Inactivity check completed. Employees processed: ${processedCount}, Audit records created: ${auditCount}`);
+
+            req.info(`${processedCount} inactive employees processed`);
+
+            return `${processedCount} inactive employees processed`;
+
         } catch (error) {
-            await tx.rollback();
-            req.error(500, `Failed to process inactive employees: ${error.message}`);
+
+            LOG.error('Employee inactivity check failed', error);
+
+            return req.reject(
+                500,
+                `Failed to process inactive employees`
+            );
         }
-    })
-})
+
+    });
+
+});
