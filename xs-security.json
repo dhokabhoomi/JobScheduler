@@ -1,0 +1,27 @@
+{
+  "xsappname": "employee-job-scheduler",
+  "tenant-mode": "dedicated",
+  "scopes": [
+    {
+      "name": "$XSAPPNAME.Admin",
+      "description": "Administrator access"
+    },
+    {
+      "name": "$XSAPPNAME.JobScheduler",
+      "description": "Permission to execute scheduled jobs",
+      "grant-as-authority-to-apps": [
+        "$XSSERVICENAME(employee-job-scheduler-job)"
+      ]
+    }
+  ],
+  "attributes": [],
+  "role-templates": [
+    {
+      "name": "Admin",
+      "description": "Administrator",
+      "scope-references": [
+        "$XSAPPNAME.Admin"
+      ]
+    }
+  ]
+}

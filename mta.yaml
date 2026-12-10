@@ -3,6 +3,7 @@ ID: employee-job-scheduler
 version: 1.0.0
 description: "A simple CAP project."
 parameters:
+  deploy_mode: html5-repo
   enable-parallel-deployments: true
 build-parameters:
   before-all:
@@ -24,7 +25,9 @@ modules:
         properties:
           srv-url: ${default-url}
     requires:
+      - name: employee-job-scheduler-auth
       - name: employee-job-scheduler-db
+      - name: employee-job-scheduler-destination
       - name: employee-job-scheduler-job
 
   - name: employee-job-scheduler-db-deployer
@@ -35,14 +38,123 @@ modules:
     requires:
       - name: employee-job-scheduler-db
 
+  - name: employee-job-scheduler-app-deployer
+    type: com.sap.application.content
+    path: gen
+    build-parameters:
+      build-result: app/
+      requires:
+        - name: employeejobscheduleremployeemonitorui
+          artifacts:
+            - demouiemployeemonitorui.zip
+            - employeemonitorui.zip
+          target-path: app/
+    requires:
+      - name: employee-job-scheduler-auth
+      - name: srv-api
+      - name: employee-job-scheduler-html5-repo-host
+        parameters:
+          content-target: true
+          config:
+            HTML5Runtime_enabled: true
+
+  - name: employeejobscheduleremployeemonitorui
+    type: html5
+    path: app/employeemonitorui
+    build-parameters:
+      build-result: dist
+      builder: custom
+      commands:
+        - npm install
+        - npm run build
+      supported-platforms:
+        []
+  - name: employee-job-scheduler
+    type: approuter.nodejs
+    path: .deploy/app-router
+    parameters:
+      keep-existing-routes: true
+      disk-quota: 256M
+      memory: 256M
+    requires:
+      - name: srv-api
+        group: destinations
+        properties:
+          name: srv-api # must be used in xs-app.json as well
+          url: ~{srv-url}
+          forwardAuthToken: true
+      - name: employee-job-scheduler-auth
+      - name: employee-job-scheduler-destination
+      - name: employee-job-scheduler-html5-runtime
+    provides:
+      - name: app-api
+        properties:
+          app-protocol: ${protocol}
+          app-uri: ${default-uri}
+
 resources:
+  - name: employee-job-scheduler-auth
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: xsuaa
+      service-plan: application
+      path: ./xs-security.json
+      config:
+        xsappname: employee-job-scheduler
+        tenant-mode: dedicated
+        oauth2-configuration:
+          credential-types:
+            - "binding-secret"
+            - "x509"
+          redirect-uris:
+            - https://*~{app-api/app-uri}/**
+        role-collections:
+          - name: "Admin (employee-job-scheduler ${space})"
+            description: "generated"
+            role-template-references:
+              - "$XSAPPNAME.Admin"
+    requires:
+      - name: app-api
   - name: employee-job-scheduler-db
     type: com.sap.xs.hdi-container
     parameters:
       service: hana
       service-plan: hdi-shared
-  - name: employee-job-scheduler-job
+
+  - name: employee-job-scheduler-html5-repo-host
     type: org.cloudfoundry.managed-service
     parameters:
-      service: jobscheduler
-      service-plan: standard
+      service: html5-apps-repo
+      service-plan: app-host
+  - name: employee-job-scheduler-destination
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: destination
+      service-plan: lite
+      config:
+        HTML5Runtime_enabled: true
+        init_data:
+          instance:
+            destinations:
+              - Authentication: NoAuthentication
+                Name: ui5
+                ProxyType: Internet
+                Type: HTTP
+                URL: https://sap.com
+              - Authentication: NoAuthentication
+                HTML5.DynamicDestination: true
+                HTML5.ForwardAuthToken: true
+                Name: srv-api
+                ProxyType: Internet
+                Type: HTTP
+                URL: ~{srv-api/srv-url}
+            existing_destinations_policy: update
+    requires:
+      - name: srv-api
+  - name: employee-job-scheduler-html5-runtime
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: html5-apps-repo
+      service-plan: app-runtime
+  - name: employee-job-scheduler-job
+    type: org.cloudfoundry.existing-service

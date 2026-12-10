@@ -5,21 +5,50 @@
   "dependencies": {
     "@cap-js/hana": "^3",
     "@sap/cds": "^10",
-    "@sap/xssec": "^4.16.0"
+    "@sap/xssec": "^4"
   },
   "devDependencies": {
+    "@cap-js/cds-test": "^1.0.2",
     "@cap-js/sqlite": "^3",
-    "@sap/cds-dk": "^10"
+    "@sap/cds-dk": "^10",
+    "cds-plugin-ui5": "^0.17.0",
+    "jest": "^30.5.2",
+    "mbt": "^1.2.49",
+    "rimraf": "^5.0.5"
   },
   "scripts": {
-    "start": "cds-serve"
+    "start": "cds-serve",
+    "test": "NODE_OPTIONS=--experimental-vm-modules jest --runInBand",
+    "watch-employeemonitorui": "cds watch --open demo.ui.employeemonitorui/index.html?sap-ui-xx-viewCache=false --livereload false",
+    "undeploy": "cf undeploy employee-job-scheduler --delete-services --delete-service-keys --delete-service-brokers",
+    "build": "rimraf resources mta_archives && mbt build --mtar archive",
+    "deploy": "cf deploy mta_archives/archive.mtar --retries 1"
+  },
+  "jest": {
+    "modulePathIgnorePatterns": [
+      "<rootDir>/gen/",
+      "<rootDir>/mta_archives/"
+    ]
   },
   "private": true,
   "cds": {
     "requires": {
       "auth": {
         "kind": "mocked"
-      }
+      },
+      "[production]": {
+        "auth": {
+          "kind": "xsuaa"
+        }
+      },
+      "html5-repo": true,
+      "destinations": true
     }
-  }
+  },
+  "workspaces": [
+    "app/*"
+  ],
+  "sapux": [
+    "app/employeemonitorui"
+  ]
 }

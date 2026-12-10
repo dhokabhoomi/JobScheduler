@@ -1,0 +1,13 @@
+TRIGGER AUDIT_TRIGGER BEFORE
+  INSERT
+   ON demo_AuditLogs REFERENCING NEW ROW newAudit FOR EACH ROW 
+BEGIN
+  DECLARE nextAuditNumber BIGINT;
+  IF :newAudit.auditNumber IS NULL THEN
+  SELECT AUDIT_SEQ.NEXTVAL INTO nextAuditNumber
+  FROM DUMMY;
+  newAudit.auditNumber = TO_NVARCHAR(:nextAuditNumber);
+END IF;
+IF :newAudit.auditDate IS NULL THEN newAudit.auditDate = CURRENT_UTCTIMESTAMP;
+END IF;
+END
